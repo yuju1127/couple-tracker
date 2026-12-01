@@ -153,7 +153,7 @@ svg{width:100%;height:auto;display:block}
     <form id="iForm">
       <div class="row">
         <div><label>日期</label><input type="date" name="date" required></div>
-        <div><label>收入者（登入帳號）</label><div id="incomeWho" class="pbox"></div></div>
+        <div><label>收入者</label><select name="person" id="incomeWho"><option value="我">如如</option><option value="男友">桓桓</option></select></div>
       </div>
       <div class="row">
         <div><label>金額</label><input name="amount" type="number" min="0" step="any" inputmode="decimal" required></div>
@@ -170,7 +170,7 @@ svg{width:100%;height:auto;display:block}
     <form id="mForm">
       <div class="row">
         <div><label>日期</label><input type="date" name="date" required></div>
-        <div><label>付款人（登入帳號）</label><div id="payerShow" class="pbox"></div></div>
+        <div><label>付款人</label><select name="payer" id="payerShow"><option value="我">如如</option><option value="男友">桓桓</option></select></div>
       </div>
       <div><label>項目</label><select name="cat"></select></div>
       <div class="row">
@@ -298,7 +298,7 @@ onAuthStateChanged(auth,u=>{
   currentUser=u;
   me=u?(UID_MAP[u.uid]||null):null;
   $('#userName').textContent=u?(me?`${nm(me)}（${u.email}）`:u.email):'';
-  $('#payerShow').textContent=$('#incomeWho').textContent=me?nm(me):'未綁定的帳號';
+  if(me){$('#payerShow').value=$('#incomeWho').value=me}  // 預設帶登入者，可自行下拉更改
   if(me){user=me;document.querySelectorAll('#who button').forEach(x=>x.classList.toggle('on',x.dataset.u===me))}
   $('#login').classList.toggle('hidden',!!u);
   $('#loginMsg').textContent='';
@@ -380,12 +380,10 @@ $('#eDlg').onsubmit=e=>{
 };
 
 $('#mForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
-  if(!me){alert('這個帳號尚未綁定付款人，無法新增花費。');return}
-  add('expenses',{date:f.get('date'),payer:me,name:f.get('name').trim(),amount:+f.get('amount'),cat:f.get('cat')});
+  add('expenses',{date:f.get('date'),payer:f.get('payer'),name:f.get('name').trim(),amount:+f.get('amount'),cat:f.get('cat')});
   e.target.name.value='';e.target.amount.value='';};
 $('#iForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
-  if(!me){alert('這個帳號尚未綁定使用者，無法新增收入。');return}
-  add('incomes',{date:f.get('date'),person:me,name:f.get('name').trim(),amount:+f.get('amount')});
+  add('incomes',{date:f.get('date'),person:f.get('person'),name:f.get('name').trim(),amount:+f.get('amount')});
   e.target.name.value='';e.target.amount.value='';};
 $('#wForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
   const date=f.get('date');
